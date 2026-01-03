@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار الذكاءات المتعددة</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+```
+<script type="text/babel">
+    const { useState } = React;
+
+    const MultipleIntelligencesTest = () => {
+      const [currentQuestion, setCurrentQuestion] = useState(0);
+      const [answers, setAnswers] = useState({});
+      const [showResults, setShowResults] = useState(false);
+      const [studentName, setStudentName] = useState('');
+      const [showNameInput, setShowNameInput] = useState(true);
+      const [showImage, setShowImage] = useState(false);
+      const [imageUrl, setImageUrl] = useState('');
+
+      const questions = [
+        { id: 1, text: "أحب القراءة والكتابة", type: "linguistic" },
+        { id: 2, text: "أروي القصص بطريقة مشوقة", type: "linguistic" },
+        { id: 3, text: "أمتلك مفردات غنية وأستمتع بتعلم كلمات جديدة", type: "linguistic" },
+        { id: 4, text: "أجيد التعبير عن أفكاري بالكلمات", type: "linguistic" },
+        { id: 5, text: "أحب حل الألغاز والمسائل الرياضية", type: "logical" },
+        { id: 6, text: "أفكر بطريقة منطقية ومنظمة", type: "logical" },
+        { id: 7, text: "أسأل أسئلة عن كيفية عمل الأشياء", type: "logical" },
+        { id: 8, text: "جيد في تصنيف وترتيب الأشياء والأفكار", type: "logical" },
+        { id: 9, text: "أحب الرسم والتصميم والتلوين", type: "visual" },
+        { id: 10, text: "أتذكر الأماكن والوجوه بسهولة", type: "visual" },
+        { id: 11, text: "أستمتع بالألعاب البصرية والبازل", type: "visual" },
+        { id: 12, text: "أفضل الشرح بالصور والرسومات", type: "visual" },
+        { id: 13, text: "أحب الموسيقى والغناء", type: "musical" },
+        { id: 14, text: "أتذكر الألحان بسرعة", type: "musical" },
+        { id: 15, text: "أتفاعل مع الإيقاعات والأنغام", type: "musical" },
+        { id: 16, text: "أحب العزف أو التعلم على آلة موسيقية", type: "musical" },
+        { id: 17, text: "ماهر في الرياضة والأنشطة الحركية", type: "bodily" },
+        { id: 18, text: "أفضل التعلم من خلال الحركة والتجربة", type: "bodily" },
+        { id: 19, text: "أحب الأعمال اليدوية والحرف", type: "bodily" },
+        { id: 20, text: "أتعلم المهارات الجسدية بسرعة", type: "bodily" },
+        { id: 21, text: "أكوّن صداقات بسهولة", type: "interpersonal" },
+        { id: 22, text: "أفهم مشاعر الآخرين جيداً", type: "interpersonal" },
+        { id: 23, text: "أحب العمل الجماعي", type: "interpersonal" },
+        { id: 24, text: "أجيد حل النزاعات والمشاكل بين الأصدقاء", type: "interpersonal" },
+        { id: 25, text: "أفهم مشاعري وأعبر عنها", type: "intrapersonal" },
+        { id: 26, text: "أحب قضاء وقت بمفردي للتفكير", type: "intrapersonal" },
+        { id: 27, text: "واعٍ لنقاط قوتي وضعفي", type: "intrapersonal" },
+        { id: 28, text: "أضع أهدافاً لنفسي وأسعى لتحقيقها", type: "intrapersonal" },
+        { id: 29, text: "أحب الطبيعة والحيوانات", type: "naturalistic" },
+        { id: 30, text: "أهتم بالبيئة والنباتات", type: "naturalistic" },
+        { id: 31, text: "ألاحظ التفاصيل في الطبيعة", type: "naturalistic" },
+        { id: 32, text: "أستمتع بالأنشطة الخارجية", type: "naturalistic" },
+      ];
+
+      const intelligenceNames = {
+        linguistic: "اللغوي 📚",
+        logical: "المنطقي 🔢",
+        visual: "البصري 🎨",
+        musical: "الموسيقي 🎵",
+        bodily: "الحركي ⚽",
+        interpersonal: "الاجتماعي 👥",
+        intrapersonal: "الذاتي 🧘",
+        naturalistic: "الطبيعي 🌿"
+      };
+
+      const handleAnswer = (value) => {
+        const newAnswers = { ...answers, [questions[currentQuestion].id]: value };
+        setAnswers(newAnswers);
+
+        if (currentQuestion < questions.length - 1) {
+          setCurrentQuestion(currentQuestion + 1);
+        } else {
+          setTimeout(() => setShowResults(true), 300);
+        }
+      };
+
+      const calculateResults = () => {
+        const scores = {};
+        Object.keys(intelligenceNames).forEach(type => {
+          scores[type] = 0;
+        });
+
+        questions.forEach(q => {
+          if (answers[q.id]) {
+            scores[q.type] += answers[q.id];
+          }
+        });
+
+        const chartData = Object.keys(intelligenceNames).map(key => ({
+          name: intelligenceNames[key],
+          score: scores[key],
+          percentage: Math.round((scores[key] / 20) * 100)
+        }));
+
+        return chartData;
+      };
+
+      const generateImage = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 800;
+        canvas.height = 1100;
+        const ctx = canvas.getContext('2d');
+        
+        ctx.fillStyle = '#FFF9E6';
+        ctx.fillRect(0, 0, 800, 1100);
+        
+        ctx.fillStyle = '#FF6B9D';
+        ctx.fillRect(0, 0, 800, 120);
+        ctx.fillStyle = 'white';
+        ctx.font = 'bold 36px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('نتيجة اختبار الذكاءات المتعددة', 400, 50);
+        ctx.font = '28px Arial';
+        ctx.fillText(studentName || 'الطالب', 400, 95);
+        
+        const results = calculateResults();
+        
+        const startY = 180;
+        const barHeight = 80;
+        const spacing = 20;
+        const maxWidth = 550;
+        
+        results.forEach((item, index) => {
+          const y = startY + (index * (barHeight + spacing));
+          const barWidth = (item.score / 20) * maxWidth;
+          
+          ctx.fillStyle = '#E8E8E8';
+          ctx.fillRect(180, y, maxWidth, barHeight);
+          
+          const colors = ['#FFB84D', '#4ECDC4', '#95E1D3', '#C7CEEA', '#FFD93D', '#B4E197', '#FFDEE9', '#A8E6CF'];
+          ctx.fillStyle = colors[index];
+          ctx.fillRect(180, y, barWidth, barHeight);
+          
+          ctx.fillStyle = '#333';
+          ctx.font = 'bold 18px Arial';
+          ctx.textAlign = 'right';
+          ctx.fillText(item.name, 165, y + 48);
+          
+          ctx.fillStyle = '#333';
+          ctx.font = 'bold 24px Arial';
+          ctx.textAlign = 'center';
+          ctx.fillText(item.percentage + '%', 180 + maxWidth + 40, y + 52);
+        });
+        
+        ctx.fillStyle = '#FFE5EC';
+        ctx.fillRect(50, 950, 700, 100);
+        
+        ctx.fillStyle = '#D81B60';
+        ctx.font = 'bold 20px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('💌 الرجاء إرسال هذه الصورة للكوتش', 400, 990);
+        ctx.font = '16px Arial';
+        ctx.fillText('سيتم مشاركة التحليل الكامل معك لاحقاً', 400, 1020);
+        
+        const dataUrl = canvas.toDataURL('image/png');
+        setImageUrl(dataUrl);
+        setShowImage(true);
+      };
+
+      const downloadImage = () => {
+        const link = document.createElement('a');
+        link.href = imageUrl;
+        link.download = `نتيجة_اختبار_${studentName || 'الطالب'}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      };
+
+      const restartTest = () => {
+        setCurrentQuestion(0);
+        setAnswers({});
+        setShowResults(false);
+        setShowNameInput(true);
+        setStudentName('');
+        setShowImage(false);
+        setImageUrl('');
+      };
+
+      if (showImage) {
+        return (
+          <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-8">
+            <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl p-8 border-2 border-indigo-200">
+              <div className="text-center mb-6">
+                <h1 className="text-3xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent mb-3">
+                  📸 نتيجتك جاهزة!
+                </h1>
+                <p className="text-gray-600 text-lg">حمّل الصورة وأرسلها للكوتش</p>
+              </div>
+              
+              <div className="bg-gradient-to-r from-green-100 to-emerald-100 border-r-4 border-green-400 p-5 mb-6 rounded-lg">
+                <h3 className="text-lg font-bold text-green-700 mb-2 text-center">✅ اضغط الزر الأخضر لتحميل الصورة</h3>
+                <p className="text-gray-700 text-center">بعد التحميل، أرسل الصورة للكوتش عبر WhatsApp</p>
+              </div>
+
+              <div className="border-4 border-indigo-300 rounded-lg overflow-hidden mb-6">
+                <img 
+                  src={imageUrl} 
+                  alt="نتيجة الاختبار"
+                  className="w-full"
+                />
+              </div>
+
+              <div className="space-y-4 mb-6">
+                <button
+                  onClick={downloadImage}
+                  className="w-full bg-gradient-to-r from-green-500 to-emerald-500 text-white text-xl font-bold py-5 rounded-lg hover:from-green-600 hover:to-emerald-600 transition-all shadow-lg flex items-center justify-center gap-3"
+                >
+                  <span className="text-2xl">⬇️</span>
+                  تحميل الصورة
+                </button>
+              </div>
+
+              <div className="bg-gradient-to-r from-blue-100 to-indigo-100 border-r-4 border-blue-400 p-5 mb-6 rounded-lg text-center">
+                <p className="text-gray-700 font-semibold">
+                  💡 ستحصل على التحليل التفصيلي من الكوتش قريباً
+                </p>
+              </div>
+              
+              <button
+                onClick={restartTest}
+                className="w-full bg-gradient-to-r from-gray-500 to-gray-600 text-white text-lg font-semibold py-4 rounded-lg hover:from-gray-600 hover:to-gray-700 transition-all"
+              >
+                🔄 عمل اختبار جديد
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      if (showNameInput) {
+        return (
+          <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-8">
+            <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl p-8 border-2 border-indigo-200">
+              <div className="text-center mb-8">
+                <h1 className="text-4xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent mb-4">
+                  🌟 اختبار الذكاءات المتعددة
+                </h1>
+                <p className="text-gray-600 text-lg">اكتشف نقاط قوتك الفريدة!</p>
+              </div>
+              
+              <div className="mb-6">
+                <label className="block text-lg font-semibold text-indigo-700 mb-3">اسمك:</label>
+                <input
+                  type="text"
+                  value={studentName}
+                  onChange={(e) => setStudentName(e.target.value)}
+                  placeholder="أدخل اسمك"
+                  className="w-full p-4 text-lg bg-indigo-50 border-2 border-indigo-300 text-gray-800 rounded-lg focus:border-indigo-500 focus:outline-none placeholder-gray-500"
+                />
+              </div>
+              
+              <div className="bg-gradient-to-r from-blue-100 to-indigo-100 border-r-4 border-indigo-500 p-4 mb-6 rounded-lg">
+                <p className="text-gray-700">
+                  <strong>📝 تعليمات:</strong> يحتوي الاختبار على 32 سؤالاً. أجب على كل سؤال بصراحة حسب ما تشعر به عن نفسك.
+                </p>
+              </div>
+              
+              <div className="bg-gradient-to-r from-purple-100 to-pink-100 border-r-4 border-purple-500 p-4 mb-6 rounded-lg">
+                <p className="text-gray-700">
+                  <strong>💌 ملاحظة:</strong> بعد انتهاء الاختبار، ستحصل على صورة تحتوي على نتائجك. أرسلها للكوتش لتحليلها ومشاركة التوصيات معك.
+                </p>
+              </div>
+              
+              <button
+                onClick={() => studentName.trim() ? setShowNameInput(false) : alert('الرجاء إدخال اسمك')}
+                className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xl font-bold py-4 rounded-lg hover:from-indigo-500 hover:to-purple-500 transition-all shadow-lg"
+              >
+                ابدأ الاختبار 🚀
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      if (showResults) {
+        return (
+          <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-8">
+            <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl p-8 border-2 border-indigo-200">
+              <div className="text-center mb-8">
+                <div className="text-6xl mb-4">✅</div>
+                <h1 className="text-3xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent mb-3">
+                  أحسنت! أكملت الاختبار
+                </h1>
+                <p className="text-gray-600 text-lg">شكراً {studentName} على إكمال الاختبار</p>
+              </div>
+              
+              <div className="bg-gradient-to-r from-indigo-100 to-purple-100 border-2 border-indigo-300 rounded-xl p-6 mb-6">
+                <h3 className="text-xl font-bold text-indigo-700 mb-3 text-center">📸 الخطوة التالية:</h3>
+                <p className="text-gray-700 text-center text-lg mb-4">
+                  اضغط على الزر أدناه لعرض صورة نتيجتك
+                </p>
+                <p className="text-gray-700 text-center font-semibold">
+                  ثم احفظ الصورة وأرسلها للكوتش عبر WhatsApp
+                </p>
+              </div>
+              
+              <div className="bg-gradient-to-r from-yellow-100 to-orange-100 border-r-4 border-orange-400 p-5 mb-6 rounded-lg">
+                <p className="text-gray-700 text-center">
+                  <strong>💡 مهم:</strong> ستقوم الكوتش بتحليل نتائجك ومشاركة التوصيات المفصلة معك قريباً
+                </p>
+              </div>
+              
+              <button
+                onClick={generateImage}
+                className="w-full bg-gradient-to-r from-green-500 to-emerald-500 text-white text-xl font-bold py-5 rounded-lg hover:from-green-600 hover:to-emerald-600 transition-all shadow-lg flex items-center justify-center gap-3"
+              >
+                <span className="text-2xl">📸</span>
+                عرض صورة النتيجة
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      const progress = ((currentQuestion + 1) / questions.length) * 100;
+
+      return (
+        <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-8">
+          <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl p-8 border-2 border-indigo-200">
+            <div className="mb-6">
+              <div className="flex justify-between items-center mb-2">
+                <span className="text-sm font-semibold text-gray-600">
+                  السؤال {currentQuestion + 1} من {questions.length}
+                </span>
+                <span className="text-sm font-semibold text-indigo-600">
+                  {Math.round(progress)}%
+                </span>
+              </div>
+              <div className="w-full bg-gray-200 rounded-full h-3">
+                <div 
+                  className="bg-gradient-to-r from-indigo-500 to-purple-500 h-3 rounded-full transition-all duration-300"
+                  style={{ width: `${progress}%` }}
+                ></div>
+              </div>
+            </div>
+
+            <div className="mb-8">
+              <div className="bg-gradient-to-r from-indigo-100 to-purple-100 p-6 rounded-xl mb-6 border-2 border-indigo-200">
+                <p className="text-xl font-semibold text-gray-800 text-center">
+                  {questions[currentQuestion].text}
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                {[
+                  { value: 5, label: 'دائماً - ينطبق علي تماماً', color: 'from-green-500 to-emerald-500' },
+                  { value: 4, label: 'غالباً - ينطبق علي كثيراً', color: 'from-blue-500 to-indigo-500' },
+                  { value: 3, label: 'أحياناً - ينطبق علي أحياناً', color: 'from-yellow-500 to-orange-400' },
+                  { value: 2, label: 'نادراً - ينطبق علي قليلاً', color: 'from-orange-500 to-red-400' },
+                  { value: 1, label: 'أبداً - لا ينطبق علي', color: 'from-red-500 to-pink-500' }
+                ].map((option) => (
+                  <button
+                    key={option.value}
+                    onClick={() => handleAnswer(option.value)}
+                    className={`w-full bg-gradient-to-r ${option.color} text-white text-lg font-semibold py-4 px-6 rounded-lg hover:shadow-lg transform hover:scale-105 transition-all`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="text-center text-sm text-gray-500">
+              <p>👤 {studentName}</p>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    ReactDOM.render(<MultipleIntelligencesTest />, document.getElementById('root'));
+</script>
+```
+
+</body>
+</html>
